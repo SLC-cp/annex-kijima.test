@@ -150,6 +150,13 @@ button{font-family:inherit;color:inherit;cursor:pointer}
 .cta-mid{text-align:center;padding:36px 20px;border-top:1px solid var(--purple-xl)}
 .cta-mid p{margin:0 0 6px;font-size:14px}
 .cta-mid a{display:inline-block;background:var(--purple);color:#fff;text-decoration:none;border-radius:999px;padding:14px 44px;letter-spacing:.08em}
+.hc{display:flex;flex-direction:column;gap:6px;background:#fff;border:1px solid var(--purple-l);border-radius:16px;padding:20px 22px}
+.hc p{margin:0;font-size:14px;color:#5a5856;line-height:1.8}
+.hc em{align-self:flex-start;font-style:normal;font-size:12px;background:var(--yellow);border-radius:999px;padding:0 12px;margin-top:6px}
+.hc-lead{background:#fff;border-left:3px solid var(--purple);padding:10px 16px;font-size:14px;margin:0 0 20px}
+.hc-sub{font-size:18px;margin:36px 0 12px;font-weight:600}
+.hc-links{margin-top:16px}
+.points div{border:1px solid var(--purple-l)}
 .placeholder{border:2px dashed var(--purple-m);border-radius:16px;padding:28px;text-align:center;color:var(--gray);font-size:14px;background:#fff}
 .faq details{border-top:1px solid var(--line);padding:18px 4px}
 .faq details:last-child{border-bottom:1px solid var(--line)}
@@ -296,6 +303,34 @@ var CONCERNS = [
    treats:[]}
 ];
 
+// ホームケア（Annex の各お悩みページ「ホームケア」の記載から。gentle:true は「刺激を抑えた成分」と案内されているもの）
+var SHOP = 'https://aki-tan-beautyclinic-shop.com/';
+var HC = {
+  tret:   {name:'トレチノイン', kind:'処方薬', desc:'ビタミンA誘導体の外用薬です。医師の診察のうえ処方します。'},
+  retinol:{name:'高濃度レチノール', kind:'ホームケア', desc:'ビタミンAの一種で、日常使いしやすく調整された成分です。'},
+  bakuchi:{name:'バクチセラム（バクチオール配合）', kind:'ホームケア', desc:'植物由来の成分です。刺激を抑えた成分として、デリケートなお肌の方にもご案内しています。', gentle:true},
+  white:  {name:'各種美白剤（ハイドロキノンなど）', kind:'ホームケア', desc:'メラニンの生成に働きかける外用の成分です。'},
+  vitA3:  {name:'ビタミンA群（トレチノイン・高濃度レチノール・パルミチン酸レチノール）', kind:'処方薬・ホームケア', desc:'お肌の強さに合わせて、種類と濃度を選びます。'},
+  vitA2:  {name:'ビタミンA群（トレチノイン・高濃度レチノール）', kind:'処方薬・ホームケア', desc:'お肌の状態に合わせて、種類と濃度を選びます。'},
+  stem:   {name:'幹細胞培養上清液', kind:'ホームケア', desc:'成長因子を含む成分です。'},
+  moist:  {name:'保湿剤の選び方', kind:'スキンケア', desc:'刺激を感じない保湿剤を選びます。こすったり引っ張ったりせずに塗ります。', gentle:true},
+  uv:     {name:'日焼け止めの選び方', kind:'スキンケア', desc:'刺激の少ない製品（ノンケミカル・紫外線吸収剤フリー）を選びます。症状が落ち着くまで使用を控える場合があります。', gentle:true},
+  simple: {name:'スキンケア製品の選び方', kind:'スキンケア', desc:'無香料の製品を選び、使うアイテムは最小限にします。初めて使うときは顔以外の部位で試します。', gentle:true}
+};
+// products は、医院が決めた具体的な商品を入れる場所（例：{name:'商品名', brand:'ブランド', url:'https://…'}）。いまは空。
+var HOME = {
+  shimi:  {items:['tret','retinol','bakuchi','white'], products:[]},
+  shiwa:  {items:['vitA3','bakuchi','stem','white'], products:[]},
+  tarumi: {items:[], products:[]},
+  kanpan: {items:['vitA2','bakuchi','white'], products:[], tip:'肝斑のケアでは、洗顔やメイクのときにお肌をこすらないことが大切です。'},
+  keana:  {items:['tret','retinol','bakuchi'], products:[]},
+  nikibi: {items:['tret','retinol','bakuchi'], products:[]},
+  akara:  {items:['simple','moist','uv'], products:[], tip:'外用薬を使う場合は、塗ってから5〜10分おいて、保湿剤・日焼け止め・化粧品を使います。'},
+  kuma:   {items:['tret','retinol','white'], products:[], tip:'色素沈着によるクマ（茶色っぽいクマ）に対してご案内しているホームケアです。'},
+  other:  {items:[], products:[]}
+};
+var SKINS = ['乾燥しやすい','皮脂が出やすい','敏感・刺激を感じやすい','特に気にならない','わからない'];
+
 // 問2：治療を選ぶとき大切にしたいこと → 結果「一番気になること」のQ&A
 var PRIORITIES = [
   {id:'downtime', label:'ダウンタイムが短い', tag:'ダウンタイム',
@@ -351,7 +386,7 @@ var POINTS = [
 var app = document.getElementById('app');
 var sticky = document.getElementById('sticky');
 var state;
-function reset(){ state = {screen:'intro', concern:null, step:0, ans:{q1:[],q2:[],q3:[],age:null,exp:null,mode:null,when:null,area:[]}}; }
+function reset(){ state = {screen:'intro', concern:null, step:0, ans:{q1:[],q2:[],q3:[],age:null,exp:null,skin:null,mode:null,when:null,area:[]}}; }
 function esc(s){ return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
 function tUrl(key){ return BASE + '/beauty-care/' + T[key].slug + '/'; }
 function cUrl(c){ return c.slug ? BASE + '/beauty-care/' + c.slug + '/' : LINKS.nayami; }
@@ -368,7 +403,7 @@ function steps(){
      help:'当てはまるものをすべてお選びください。', groups:[{key:'q3', multi:true, opts:WISHES}]},
     {no:4, text:'ご自身について教えてください',
      help:'ご案内の内容を合わせるために使います。それぞれ1つずつお選びください。',
-     groups:[{key:'age', label:'年代', opts:AGES},{key:'exp', label:'美容医療のご経験', opts:EXPS}]},
+     groups:[{key:'age', label:'年代', opts:AGES},{key:'exp', label:'美容医療のご経験', opts:EXPS},{key:'skin', label:'お肌の状態', opts:SKINS}]},
     {no:5, text:'ここまでの内容で、あなた向けのご案内をお作りできます。',
      help:'', groups:[{key:'mode', opts:['あと1問答えて、詳しい案内にする','このまま案内を見る（すぐ表示）']}]}
   ];
@@ -456,6 +491,8 @@ function vResult(){
   if(q1[0]) tags.push(q1[0]);
   PRIORITIES.forEach(function(x){ if(x.tag && a.q2.indexOf(x.label)>=0) tags.push(x.tag); });
   if(a.exp==='はじめて') tags.push('美容医療ははじめて');
+  var sensitive = a.skin==='敏感・刺激を感じやすい';
+  if(a.skin && a.skin!=='特に気にならない' && a.skin!=='わからない') tags.push('お肌：'+a.skin);
   if(a.when && a.when!=='時期は決めていない') tags.push('ご希望：'+a.when);
   a.area.forEach(function(x){ tags.push(x); });
 
@@ -466,7 +503,7 @@ function vResult(){
   // ヒーロー
   h += '<header class="hero"><div class="eyebrow">FOR YOU <span>・ '+esc(c.target)+'</span></div><p class="from">肌診断からのご案内</p>'
     + '<h2>'+(isOther ? 'お肌のこと、<br><em>まずは相談から。</em>' : '気になる'+esc(c.name)+'のこと、<br><em>まずは知るところから。</em>')+'</h2>'
-    + '<p class="desc">お答えいただいた内容をもとに、当院でご相談いただける内容をまとめました。施術の可否や内容は、診察のうえ医師が判断します。</p>'
+    + '<p class="desc">お答えいただいた内容をもとに、当院でご相談いただける施術とホームケアをまとめました。施術の可否や内容は、診察のうえ医師が判断します。</p>'
     + '<div class="tags">'+tags.map(function(t){return '<span>'+esc(t)+'</span>';}).join('')+'</div>'
     + '<a class="btn-dark" href="#r-contact">この内容で相談する <i>→</i></a></header>';
   // 01
@@ -497,18 +534,47 @@ function vResult(){
     if(c.extra) h += '<p class="note">'+esc(c.extra)+'</p>';
   }
   h += '<p class="note">※ここに挙げた施術は候補であり、すべての方に適するわけではありません。施術の内容・経過・副作用・リスクは、各施術ページをご確認ください。</p></section>';
-  // 04 医師・症例（未確定）
-  h += '<section class="sec tint"><div class="sec-no">04 — DOCTOR / CASE</div><h3>医師紹介・症例紹介</h3>'
+  // 04 ホームケア
+  var hm = HOME[c.id], keys = hm.items.slice();
+  if(sensitive) keys.sort(function(x,y){ return (HC[y].gentle?1:0) - (HC[x].gentle?1:0); });
+  h += '<section class="sec tint"><div class="sec-no">04 — HOME CARE</div><h3>ご自宅でのケアの候補</h3>';
+  if(keys.length){
+    h += '<p class="intro-t">当院の「'+esc(c.name)+'」のページでご案内しているホームケアです。お肌の状態を診察したうえで、合うものをご提案・処方します。</p>';
+    if(sensitive && keys.some(function(k){return HC[k].gentle;}) && c.id!=='akara') h += '<p class="hc-lead">「敏感・刺激を感じやすい」とお答えいただいたため、刺激を抑えた成分を先にご紹介しています。</p>';
+    h += '<div class="treat home">';
+    keys.forEach(function(k){
+      var x = HC[k];
+      h += '<div class="hc"><small>'+esc(x.kind)+'</small><strong>'+esc(x.name)+'</strong><p>'+esc(x.desc)+'</p>'
+        + (sensitive && x.gentle && c.id!=='akara' ? '<em>刺激を抑えた成分</em>' : '')+'</div>';
+    });
+    h += '</div>';
+    if(hm.tip) h += '<p class="note">'+esc(hm.tip)+'</p>';
+  } else {
+    h += '<p class="intro-t">'+(isOther ? 'お悩みに合わせたホームケアを、診察のうえご提案します。' : '「'+esc(c.name)+'」に合わせたホームケアは、お肌の状態を診察したうえでご提案します。')+'気になる商品がある場合も、お気軽にご相談ください。</p>';
+  }
+  h += '<h4 class="hc-sub">おすすめの商品</h4>';
+  if(hm.products.length){
+    h += '<div class="treat">'+hm.products.map(function(p){
+      return '<a href="'+esc(p.url)+'" target="_blank" rel="noopener"><small>'+esc(p.brand||'商品')+'</small><strong>'+esc(p.name)+'</strong><span>商品を見る →</span></a>';
+    }).join('')+'</div>';
+  } else {
+    h += '<div class="placeholder">【試作のため未掲載】<br>具体的な商品名は、医院に確認したうえでここに入れます。</div>';
+  }
+  h += '<div class="treat hc-links"><a href="'+SHOP+'" target="_blank" rel="noopener" data-event="shop_click"><small>オンラインショップ</small><strong>Aki-tan Beauty Shop</strong><span>取り扱い商品を見る →</span></a>'
+    + (isOther ? '' : '<a href="'+cUrl(c)+'" target="_blank" rel="noopener"><small>お悩み別</small><strong>'+esc(c.name)+'のページでくわしく見る</strong><span>ホームケアの説明を見る →</span></a>')+'</div>'
+    + '<p class="note">※トレチノインなどの外用薬は、医師の診察のうえ処方します。ビタミンA（トレチノイン・レチノール）を使うケアでは、赤みや皮むけなどの反応が出ることがあります。使い方は診察時にご説明します。<br>※オンラインショップには、ご購入にクリニックの受診が必要な商品があります。効果には個人差がございます。</p></section>';
+  // 05 医師・症例（未確定）
+  h += '<section class="sec"><div class="sec-no">05 — DOCTOR / CASE</div><h3>医師紹介・症例紹介</h3>'
     + '<div class="placeholder">【試作のため未掲載】<br>医師紹介と症例紹介は、掲載の可否と内容を医院に確認したうえで入れます。</div></section>';
-  // 05 FAQ
-  h += '<section class="sec faq"><div class="sec-no">05 — FAQ</div><h3>よくあるご質問</h3>'
+  // 06 FAQ
+  h += '<section class="sec tint faq"><div class="sec-no">06 — FAQ</div><h3>よくあるご質問</h3>'
     + FAQS.map(function(f){return '<details><summary>'+esc(f[0])+'</summary><p>'+f[1]+'</p></details>';}).join('')+'</section>'
     + '<div class="cta-mid"><p>迷っている段階でも、ご相談いただけます</p><a href="#r-contact">きじま皮フ科Annexに相談してみる ↓</a></div>';
-  // 06 特徴
-  h += '<section class="sec tint"><div class="sec-no">06 — ABOUT US</div><h3>当院の特徴</h3><div class="points">'
+  // 07 特徴
+  h += '<section class="sec"><div class="sec-no">07 — ABOUT US</div><h3>当院の特徴</h3><div class="points">'
     + POINTS.map(function(x,i){return '<div><small>POINT 0'+(i+1)+'</small><h4>'+esc(x[0])+'</h4><p>'+esc(x[1])+'</p></div>';}).join('')+'</div></section>';
-  // 07 もっと詳しく
-  h += '<section class="sec" id="r-contact"><div class="sec-no">07 — MORE INFO</div><h3>もっと詳しく知る</h3><p class="intro-t">治療や料金について、くわしくご覧いただけます。</p><div class="more">'
+  // 08 もっと詳しく
+  h += '<section class="sec tint" id="r-contact"><div class="sec-no">08 — MORE INFO</div><h3>もっと詳しく知る</h3><p class="intro-t">治療や料金について、くわしくご覧いただけます。</p><div class="more">'
     + (isOther ? '' : '<a href="'+cUrl(c)+'" target="_blank" rel="noopener"><small>お悩み別</small><strong>'+esc(c.name)+'の治療について</strong></a>')
     + '<a href="'+LINKS.price+'" target="_blank" rel="noopener"><small>料金</small><strong>美容診療の料金表</strong></a>'
     + '<a href="'+LINKS.sejutsu+'" target="_blank" rel="noopener"><small>施術別</small><strong>施術の一覧</strong></a>'
@@ -518,6 +584,7 @@ function vResult(){
   h += '<footer class="legal"><h4>ご利用にあたって</h4><ul>'
     + '<li>このご案内は、選択された内容に応じてあらかじめ用意した情報を表示するもので、医師による診断ではありません。</li>'
     + '<li>施術の可否や内容は、診察のうえ医師が判断します。決してご自身で判断せず、まずは当院へご相談ください。</li>'
+    + '<li>ホームケアの内容も候補であり、お肌の状態によっては適さない場合があります。外用薬は医師の診察のうえ処方します。</li>'
     + '<li>美容皮膚科は自費診療（自由診療）です。料金は料金表をご確認ください。</li>'
     + '<li>効果・治療経過・副作用には個人差があります。国内未承認の医薬品・医療機器を用いる施術については、各施術ページの記載をご確認ください。</li>'
     + '<li>ご回答の内容は、この画面の中だけで使用し、送信・保存はしません。</li></ul></footer>';
@@ -573,7 +640,7 @@ function runLoading(){
 
 reset(); render();
 // 確認用：検証スクリプトから対応表を参照できるようにする
-window.__HADA = {CONCERNS:CONCERNS, T:T, LINKS:LINKS, tUrl:tUrl, cUrl:cUrl};
+window.__HADA = {HOME:HOME, HC:HC, CONCERNS:CONCERNS, T:T, LINKS:LINKS, tUrl:tUrl, cUrl:cUrl};
 })();
 </script>
 </body>
