@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>【試作】肌診断｜きじま皮フ科宝塚南口Annex</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=Noto+Serif+JP:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --purple:#9f6ecf; --purple-d:#8a5cc0; --purple-m:#c1a3de; --purple-l:#ece3f5; --purple-xl:#f6f1fa;
+  --ink:#383635; --gray:#7a7873; --line:#e4e3e0; --bg:#f4f3f1; --yellow:#f7e38d; --pink:#edc8c8;
+  --serif:"Noto Serif JP","Hiragino Mincho ProN","Yu Mincho",serif;
+  --en:"Cormorant Garamond","Noto Serif JP",serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:var(--serif);color:var(--ink);background:#fff;line-height:1.9;font-size:16px;-webkit-font-smoothing:antialiased}
+a{color:var(--purple-d)}
+button{font-family:inherit;color:inherit;cursor:pointer}
+.proto-note{background:var(--yellow);font-size:13px;text-align:center;padding:6px 12px;line-height:1.6}
+.wrap{max-width:1100px;margin:0 auto;padding:40px 20px 140px}
+
+/* 共通の箱 */
+.panel{position:relative;border-radius:28px;background:#fff;box-shadow:0 10px 40px rgba(159,110,207,.12);overflow:hidden}
+.panel::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background:
+    radial-gradient(60% 80% at 50% 0%,rgba(193,163,222,.35),transparent 70%),
+    radial-gradient(50% 60% at 100% 100%,rgba(237,200,200,.35),transparent 70%),
+    radial-gradient(40% 50% at 0% 80%,rgba(247,227,141,.18),transparent 70%)}
+.panel>*{position:relative}
+
+/* 入口 */
+.intro{text-align:center;padding:72px 24px 56px}
+.intro .lead{font-size:20px;letter-spacing:.12em;margin:0 0 10px}
+.intro .lead b{color:var(--purple-d);font-weight:600}
+.intro h1{font-size:clamp(28px,5.2vw,52px);font-weight:500;letter-spacing:.08em;margin:0 0 32px;line-height:1.4}
+.intro h1 em{font-style:normal;color:var(--purple)}
+.btn-start{border:0;border-radius:999px;padding:18px 0;width:min(340px,100%);font-size:19px;letter-spacing:.2em;color:#fff;
+  background:linear-gradient(100deg,var(--purple-m),var(--purple) 60%,var(--purple-d));box-shadow:0 8px 24px rgba(159,110,207,.35);transition:transform .2s,box-shadow .2s}
+.btn-start:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(159,110,207,.45)}
+.intro .notes{margin:28px auto 0;max-width:760px;font-size:13px;color:var(--gray);line-height:2}
+.intro .notes span{display:inline-block;margin:0 10px}
+.intro .notes b{color:var(--ink);font-weight:500}
+
+/* 悩み選択 */
+.pick{padding:56px 24px 40px}
+.pick h2{text-align:center;font-size:clamp(22px,3.4vw,28px);font-weight:500;letter-spacing:.08em;margin:0}
+.pick .sub{text-align:center;color:var(--gray);font-size:14px;margin:6px 0 28px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card-btn{display:block;width:100%;text-align:left;background:#fff;border:1.5px solid var(--purple-l);border-radius:14px;padding:14px 18px;transition:border-color .15s,background .15s}
+.card-btn:hover{border-color:var(--purple-m);background:var(--purple-xl)}
+.card-btn strong{display:block;font-size:17px;font-weight:500}
+.card-btn small{color:var(--gray);font-size:13px}
+.center{text-align:center}
+.link-btn{background:none;border:0;color:var(--gray);font-size:13px;padding:10px}
+.link-btn:hover{color:var(--purple-d)}
+
+/* 質問 */
+.q-panel{max-width:900px;margin:0 auto;border:1.5px solid var(--purple-l);border-radius:28px;background:#fff;padding:36px 36px 28px}
+.chip{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--purple-m);border-radius:999px;padding:3px 16px;font-size:13px;letter-spacing:.1em}
+.chip::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--purple-m)}
+.bar{height:4px;background:var(--purple-xl);border-radius:4px;margin:14px 0 24px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--purple-m),var(--purple));border-radius:4px;transition:width .4s}
+.q-head{display:flex;gap:14px;align-items:flex-start}
+.orb{flex:none;width:56px;height:56px;border-radius:50%;margin-top:14px;
+  background:radial-gradient(circle at 50% 50%,#fff 0 22%,#d9c6f1 38%,#b48fe0 52%,rgba(180,143,224,.25) 64%,transparent 72%);
+  box-shadow:0 0 22px rgba(159,110,207,.45);animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.08);box-shadow:0 0 34px rgba(159,110,207,.6)}}
+.q-no{font-size:12px;color:var(--gray)}
+.q-text{background:var(--purple-xl);border-radius:14px;padding:12px 18px;font-size:19px;letter-spacing:.04em;margin:2px 0 8px}
+.q-help{font-size:13px;color:var(--gray);margin:0}
+.tag-multi{display:inline-block;background:var(--bg);border-radius:6px;font-size:12px;padding:1px 10px;margin-top:6px}
+.group-label{font-size:13px;color:var(--gray);margin:22px 0 8px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.group-label+.opts{margin-top:0}
+.opt{display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left;background:#fff;border:1.5px solid var(--purple-l);border-radius:12px;padding:12px 18px;font-size:15px;transition:all .15s}
+.opt:hover{border-color:var(--purple-m)}
+.opt .mark{flex:none;width:20px;height:20px;border:1.5px solid var(--purple-m);border-radius:5px;background:#fff;position:relative}
+.opt.single .mark{border-radius:50%}
+.opt[aria-pressed="true"]{background:var(--purple);border-color:var(--purple);color:#fff}
+.opt[aria-pressed="true"] .mark{border-color:#fff;background:rgba(255,255,255,.25)}
+.opt[aria-pressed="true"] .mark::after{content:"";position:absolute;left:5px;top:1px;width:5px;height:10px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.opt.single[aria-pressed="true"] .mark::after{left:4px;top:4px;width:8px;height:8px;border:0;border-radius:50%;background:#fff;transform:none}
+.btn-next{display:block;width:100%;margin-top:24px;border:0;border-radius:999px;padding:14px;font-size:16px;letter-spacing:.1em;color:#fff;background:var(--purple);transition:background .2s}
+.btn-next:hover{background:var(--purple-d)}
+.btn-next:disabled{background:var(--line);color:var(--gray);cursor:not-allowed}
+.q-foot{display:flex;justify-content:space-between;margin-top:10px}
+
+/* 待ち画面 */
+.loading{text-align:center;padding:48px 0 40px}
+.loading .orb{margin:0 auto 22px;width:72px;height:72px}
+.loading .mini{width:140px;height:4px;background:var(--purple-xl);border-radius:4px;margin:0 auto 18px;overflow:hidden}
+.loading .mini i{display:block;height:100%;width:0;background:var(--purple);border-radius:4px;transition:width .8s}
+.loading p{margin:0;color:var(--gray)}
+
+/* 結果 */
+.result{border:1.5px solid var(--purple-m);border-radius:20px;overflow:hidden;background:#fff}
+.r-top{display:flex;justify-content:flex-end;margin-bottom:6px}
+.hero{position:relative;padding:72px 48px 64px;background:linear-gradient(120deg,#fff 30%,var(--purple-xl) 70%,var(--purple-l));overflow:hidden}
+.hero::after{content:"";position:absolute;right:-80px;top:-60px;width:420px;height:420px;border-radius:50%;
+  background:radial-gradient(circle,rgba(193,163,222,.55),rgba(237,200,200,.35) 55%,transparent 70%)}
+.hero>*{position:relative;z-index:1}
+.eyebrow{font-family:var(--en);letter-spacing:.3em;color:var(--purple-d);font-size:15px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.eyebrow::before{content:"";width:44px;height:1px;background:var(--purple-d)}
+.eyebrow span{font-family:var(--serif);letter-spacing:.15em;font-size:14px}
+.hero .from{font-size:13px;color:var(--gray);margin:6px 0 22px 58px}
+.hero h2{font-size:clamp(28px,5vw,48px);font-weight:600;line-height:1.5;margin:0 0 20px;letter-spacing:.06em}
+.hero h2 em{font-style:normal;color:var(--purple)}
+.hero .desc{max-width:520px;color:#5a5856;margin:0 0 22px}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:28px}
+.tags span{border:1px solid var(--purple-m);border-radius:999px;background:rgba(255,255,255,.8);padding:2px 16px;font-size:13px}
+.btn-dark{display:inline-flex;align-items:center;gap:14px;background:var(--ink);color:#fff;text-decoration:none;border-radius:999px;padding:14px 18px 14px 30px;font-size:15px;letter-spacing:.08em}
+.btn-dark i{font-style:normal;width:30px;height:30px;border-radius:50%;background:var(--purple);display:grid;place-items:center}
+.sec{padding:72px 48px}
+.sec.tint{background:var(--purple-xl)}
+.sec-no,.three .n,.points small,.eyebrow{font-variant-numeric:lining-nums}
+.sec-no{font-family:var(--en);letter-spacing:.3em;color:var(--purple-d);font-size:15px}
+.sec h3{font-size:clamp(24px,3.6vw,34px);font-weight:600;letter-spacing:.06em;margin:4px 0 12px}
+.sec .intro-t{color:var(--gray);margin:0 0 32px;font-size:15px}
+.three{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--purple-l);border-radius:20px;overflow:hidden;background:#fff}
+.three>div{padding:28px 26px;border-left:1px solid var(--purple-l)}
+.three>div:first-child{border-left:0}
+.three .n{font-family:var(--en);font-size:40px;color:var(--purple-m);line-height:1}
+.three h4{font-size:17px;margin:14px 0 10px;font-weight:600}
+.three p,.three li{font-size:15px;color:#5a5856;margin:0}
+.three ul{list-style:none;padding:0;margin:0}
+.three li::before{content:"— ";color:var(--purple-m)}
+.quote{background:var(--purple-xl);border-radius:12px;padding:12px 16px;margin-top:14px;font-size:14px}
+.quote b{display:block;color:var(--purple-d);font-size:12px;font-weight:600}
+.qa{display:grid;grid-template-columns:5fr 7fr;gap:32px;align-items:start}
+.qa .q{display:flex;gap:14px}
+.qa .big{font-family:var(--en);font-size:44px;color:var(--purple-m);line-height:1}
+.qa .q small{display:inline-block;background:#fff;border-radius:999px;padding:0 14px;color:var(--purple-d);font-size:12px}
+.qa .q p{font-size:22px;font-weight:600;margin:6px 0 0;line-height:1.6}
+.qa .a{background:#fff;border-radius:20px;padding:28px 30px;box-shadow:0 8px 30px rgba(159,110,207,.1)}
+.qa .a h4{margin:0 0 10px;color:var(--purple-d);font-size:14px}
+.qa .a p{margin:0 0 12px;font-size:15px}
+.qa .a .think{border-left:3px solid var(--purple);padding-left:16px;margin-top:18px}
+.qa .a .think b{color:var(--purple-d);font-size:13px;display:block}
+.treat{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.treat a{display:flex;flex-direction:column;gap:6px;background:#fff;border:1px solid var(--purple-l);border-radius:16px;padding:20px 22px;text-decoration:none;color:var(--ink);transition:all .15s}
+.treat a:hover{border-color:var(--purple);transform:translateY(-2px);box-shadow:0 8px 20px rgba(159,110,207,.15)}
+.treat small{color:var(--purple-d);font-size:12px;letter-spacing:.08em}
+.treat strong{font-size:17px;font-weight:600;line-height:1.5}
+.treat span{font-size:13px;color:var(--gray);margin-top:auto}
+.note{font-size:13px;color:var(--gray);margin:20px 0 0;line-height:1.9}
+.cta-mid{text-align:center;padding:36px 20px;border-top:1px solid var(--purple-xl)}
+.cta-mid p{margin:0 0 6px;font-size:14px}
+.cta-mid a{display:inline-block;background:var(--purple);color:#fff;text-decoration:none;border-radius:999px;padding:14px 44px;letter-spacing:.08em}
+.placeholder{border:2px dashed var(--purple-m);border-radius:16px;padding:28px;text-align:center;color:var(--gray);font-size:14px;background:#fff}
+.faq details{border-top:1px solid var(--line);padding:18px 4px}
+.faq details:last-child{border-bottom:1px solid var(--line)}
+.faq summary{list-style:none;cursor:pointer;display:flex;gap:14px;align-items:center;font-weight:600}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::before{content:"Q.";font-family:var(--en);font-size:22px;color:var(--purple)}
+.faq summary::after{content:"+";margin-left:auto;width:26px;height:26px;border:1px solid var(--purple-m);border-radius:50%;display:grid;place-items:center;color:var(--purple-d);font-weight:400;flex:none}
+.faq details[open] summary::after{content:"−"}
+.faq details p{margin:10px 0 0 40px;font-size:15px;color:#5a5856}
+.points{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.points div{background:#fff;border-radius:16px;padding:24px 26px}
+.points small{font-family:var(--en);letter-spacing:.2em;color:var(--purple-d)}
+.points h4{margin:4px 0 8px;font-size:17px}
+.points p{margin:0;font-size:14px;color:#5a5856}
+.more{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.more a{background:#fff;border:1px solid var(--purple-l);border-radius:16px;padding:22px;text-decoration:none;color:var(--ink)}
+.more a:hover{border-color:var(--purple)}
+.more small{color:var(--purple-d);font-size:12px}
+.more strong{display:block;font-weight:600;line-height:1.6}
+.legal{padding:36px 48px;background:var(--bg);font-size:13px;color:#5a5856}
+.legal h4{margin:0 0 8px;font-size:14px}
+.legal ul{margin:0;padding-left:1.2em}
+
+/* 下部固定バー */
+.sticky{position:fixed;left:0;right:0;bottom:14px;z-index:20;display:none;justify-content:center;padding:0 12px;pointer-events:none}
+.sticky.on{display:flex}
+.sticky .inner{pointer-events:auto;position:relative;display:flex;gap:8px;background:#fff;border-radius:999px;padding:8px;box-shadow:0 8px 30px rgba(56,54,53,.2);width:min(640px,100%)}
+.sticky .label{position:absolute;top:-22px;left:50%;transform:translateX(-50%);background:var(--purple-d);color:#fff;font-size:12px;border-radius:999px;padding:0 14px;white-space:nowrap}
+.sticky a{flex:1;text-align:center;text-decoration:none;border-radius:999px;padding:11px 6px;font-size:15px;font-weight:600;letter-spacing:.04em;white-space:nowrap}
+.sticky .web{background:var(--purple);color:#fff}
+.sticky .line{background:#06c755;color:#fff}
+.sticky .tel{border:1.5px solid var(--purple);color:var(--purple-d)}
+
+@media (max-width:760px){
+  .wrap{padding:20px 12px 130px}
+  .intro{padding:52px 18px 40px}
+  .intro .lead{font-size:16px}
+  .intro .notes span{display:block;margin:0}
+  .pick{padding:40px 14px 28px}
+  .grid2,.opts,.three,.qa,.treat,.points,.more{grid-template-columns:1fr}
+  .three>div{border-left:0;border-top:1px solid var(--purple-l)}
+  .three>div:first-child{border-top:0}
+  .q-panel{padding:24px 16px 20px;border-radius:20px}
+  .orb{width:44px;height:44px}
+  .q-text{font-size:17px}
+  .hero{padding:48px 22px}
+  .hero .from{margin-left:0}
+  .hero h2{font-size:23px;letter-spacing:.02em}
+  .pick h2{font-size:20px;letter-spacing:.02em}
+  .intro h1{font-size:25px;letter-spacing:.04em}
+  .sec{padding:48px 22px}
+  .legal{padding:28px 22px}
+  .sticky a{font-size:13px;padding:11px 2px}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .orb{animation:none}
+  *{transition:none!important}
+}
+</style>
+</head>
+<body>
+<div class="proto-note">【試作・医院確認用】内容は確定前のものです。回答はこの画面の中だけで処理し、送信・保存はしません。</div>
+<div class="wrap">
+  <div id="app" aria-live="polite"></div>
+</div>
+
+<div class="sticky" id="sticky">
+  <div class="inner">
+    <span class="label">ご予約・ご相談はこちら</span>
+    <a class="web" data-event="reserve_click" href="https://ssc11.doctorqube.com/suhada-annex/" target="_blank" rel="noopener">WEB予約</a>
+    <a class="line" data-event="line_click" href="https://line.me/R/ti/p/%40wnv1675n" target="_blank" rel="noopener">LINEで相談</a>
+    <a class="tel" data-event="tel_click" href="tel:0797-75-3820">電話する</a>
+  </div>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+/* ========== 対応表（02_対応表.md と同じ内容。変更はここだけ） ========== */
+var BASE = 'https://annex.kijimaskinclinic.com';
+var LINKS = {
+  reserve: 'https://ssc11.doctorqube.com/suhada-annex/',
+  price: BASE + '/price/',
+  nayami: BASE + '/beauty-care-category/nayami/',
+  sejutsu: BASE + '/beauty-care-category/sejutsu/'
+};
+
+// 施術（名称と分類は Annex サイトの「施術別」分類のとおり）
+var T = {
+  qruby:   {cat:'レーザー・機器', slug:'qスイッチルビーレーザー'},
+  picospot:{cat:'レーザー・機器', slug:'ディスカバリーピコスポット'},
+  rubyfr:  {cat:'レーザー・機器', slug:'ルビーフラクショナル'},
+  picoton: {cat:'レーザー・機器', slug:'ピコトーニング'},
+  picofr:  {cat:'レーザー・機器', slug:'ピコフラクショナル'},
+  ulthera: {cat:'レーザー・機器', slug:'ウルセラリフト'},
+  fotona:  {cat:'レーザー・機器', slug:'fotona-sp-dynamis'},
+  mpgun:   {cat:'レーザー・機器', slug:'mpgun'},
+  derma:   {cat:'レーザー・機器', slug:'ダーマペン４・ヴェルヴェットスキン'},
+  electro: {cat:'レーザー・機器', slug:'エレクトロポレーション'},
+  botox:   {cat:'注入', slug:'ボツリヌストキシン注射'},
+  ha:      {cat:'注入', slug:'ヒアルロン酸'},
+  thread:  {cat:'糸リフト', slug:'threadlift'},
+  peeling: {cat:'肌育・ピーリング', slug:'peeling'},
+  rejuran: {cat:'肌育', slug:'リジュランアイ'},
+  juvelook:{cat:'肌育', slug:'ジュベルック'},
+  lenisna: {cat:'肌育', slug:'lenisna'},
+  plureal: {cat:'肌育', slug:'プルリアル'},
+  cyto:    {cat:'肌育', slug:'cytocare532'},
+  miracle: {cat:'肌育', slug:'ミラクルh'},
+  exo:     {cat:'肌育', slug:'エクソソーム'}
+};
+
+// お悩み（Annex「お悩み別・顔」の分類。施術は各お悩みページの掲載順・表記のまま）
+var CONCERNS = [
+  {id:'shimi', name:'シミ', sub:'濃いシミ・そばかすが気になる', slug:'シミ', target:'シミが気になる方へ',
+   q1:['濃くはっきりしたシミ','そばかす','もやっと広がるシミ（肝斑かもしれない）','ニキビや傷のあとの色素沈着','盛り上がりのあるシミ','シミの種類がわからない'],
+   treats:[['qruby','Qスイッチルビーレーザー'],['picospot','ディスカバリーピコスポット'],['rubyfr','ルビーフラクショナル'],['picoton','ピコトーニング']]},
+  {id:'shiwa', name:'シワ', sub:'表情ジワ・小ジワが気になる', slug:'シワ', target:'シワが気になる方へ',
+   q1:['表情ジワ（額・眉間・目尻）','たるみによる深いシワ','細かいちりめんジワ','乾燥によるシワ','どのタイプかわからない'],
+   treats:[['botox','ボツリヌストキシン注射'],['ulthera','ウルセラリフト'],['ha','ヒアルロン酸注入'],['mpgun','MPガン'],['thread','スレッドリフト'],['peeling','ケミカルピーリング'],['fotona','しわフォトナ'],['derma','ダーマペン４'],['picofr','ピコフラクショナル'],['picoton','ピコトーニング']]},
+  {id:'tarumi', name:'たるみ', sub:'フェイスラインやハリが気になる', slug:'たるみ', target:'たるみが気になる方へ',
+   q1:['フェイスラインのもたつき','ほうれい線','頬の位置が下がってきた','肌のハリが減ってきた','切らない方法を知りたい','原因がわからない'],
+   treats:[['ulthera','ウルセラリフト'],['fotona','たるみフォトナ'],['ha','ヒアルロン酸注入'],['mpgun','MPガン'],['thread','スレッドリフト']]},
+  {id:'kanpan', name:'肝斑・くすみ', sub:'顔色が暗く見える・透明感がほしい', slug:'肝斑・くすみ', target:'肝斑・くすみが気になる方へ',
+   q1:['頬に左右対称のもやっとしたシミ','顔全体のくすみ','透明感がほしい','肝斑と言われたことがある','シミか肝斑かわからない'],
+   treats:[['electro','エレクトロポレーション'],['peeling','ケミカルピーリング'],['derma','ダーマペン４'],['exo','エクソソーム'],['picoton','ピコトーニング']]},
+  {id:'keana', name:'毛穴', sub:'毛穴の開き・黒ずみが気になる', slug:'毛穴', target:'毛穴が気になる方へ',
+   q1:['毛穴の開き','黒ずみ・詰まり','たるみによる毛穴','皮脂・テカリ','肌のキメ・ざらつき','どのタイプかわからない'],
+   treats:[['peeling','ケミカルピーリング'],['derma','ダーマペン４'],['picoton','ピコトーニング'],['picofr','ピコフラクショナル'],['rejuran','リジュランアイ'],['juvelook','ジュベルック'],['lenisna','レニスナ'],['plureal','プルリアル'],['cyto','Cytocare532'],['miracle','ミラクルH'],['exo','エクソソーム']]},
+  {id:'nikibi', name:'ニキビ・ニキビ痕', sub:'繰り返すニキビ・痕が気になる', slug:'ニキビ・ニキビ痕', target:'ニキビ・ニキビ痕が気になる方へ',
+   q1:['繰り返しできるニキビ','赤みが残っている','茶色い色素沈着','凹凸（クレーター）','盛り上がった痕','わからない'],
+   treats:[['peeling','ケミカルピーリング'],['picofr','ピコフラクショナル'],['fotona','フォトナ'],['derma','ダーマペン４'],['mpgun','MPガン'],['juvelook','ジュベルック注入']],
+   extra:'いまできているニキビの治療は、保険診療でご相談いただける場合があります。くわしくは「ニキビ・ニキビ痕」のページをご覧ください。'},
+  {id:'akara', name:'赤ら顔', sub:'頬や鼻の赤みが続く', slug:'赤ら顔', target:'赤ら顔が気になる方へ',
+   q1:['頬や鼻の赤みが続く','ほてりやすい','細い血管が目立つ','ぶつぶつを伴う','原因がわからない'],
+   treats:[['fotona','フォトナFRAC3酒さモード']]},
+  {id:'kuma', name:'目の下のクマ', sub:'疲れて見える・目元が暗い', slug:'目の下のクマ', target:'目の下のクマが気になる方へ',
+   q1:['茶色っぽいクマ','青っぽいクマ','影やふくらみによるクマ','目の下の小ジワ','どのタイプかわからない'],
+   treats:[['qruby','Qスイッチルビーレーザー'],['ha','ヒアルロン酸'],['fotona','フォトナアイ'],['rejuran','リジュランアイ'],['juvelook','ジュベルック']]},
+  {id:'other', name:'その他・まだわからない', sub:'どれに当てはまるかわからない方も、こちらから', slug:'', target:'お肌のお悩みがある方へ',
+   q1:['気になることがいくつもある','何から始めればよいかわからない','肌全体を整えたい','顔以外のお悩みがある'],
+   treats:[]}
+];
+
+// 問2：治療を選ぶとき大切にしたいこと → 結果「一番気になること」のQ&A
+var PRIORITIES = [
+  {id:'downtime', label:'ダウンタイムが短い', tag:'ダウンタイム',
+   q:'ダウンタイムはどのくらいありますか？',
+   a:['ダウンタイムの長さは、施術によって異なります。施術後の経過の目安は、各施術ページの「治療経過・副作用・リスク」に掲載しています。','お仕事や行事などのご予定がある場合は、カウンセリングでお伝えください。ご予定を踏まえてご相談いただけます。'],
+   think:'治療経過や副作用には個人差があります。'},
+  {id:'cost', label:'費用が明確', tag:'費用が明確',
+   q:'費用は事前に分かりますか？',
+   a:['施術の前にカウンセリングを行い、内容と費用をご説明したうえで治療をご提案します。','美容診療の料金は<a href="'+LINKS.price+'" target="_blank" rel="noopener">料金表</a>に掲載しています。診察料や、麻酔・お薬などの費用が別途かかる場合があります。'],
+   think:'美容皮膚科は自費診療（自由診療）です。'},
+  {id:'visits', label:'通う回数が少ない', tag:'通院回数',
+   q:'何回くらい通う必要がありますか？',
+   a:['必要な回数や間隔は、施術の種類とお肌の状態によって異なります。','診察でお肌の状態を確認したうえで、目安をご説明します。'],
+   think:'通いやすさのご希望も、カウンセリングでお聞かせください。'},
+  {id:'pain', label:'痛みが少ない', tag:'痛みへの不安',
+   q:'痛みが心配です。相談できますか？',
+   a:['痛みの感じ方には個人差があり、施術によっても異なります。','不安な点は、カウンセリングで遠慮なくご相談ください。施術ごとの内容は各施術ページでもご確認いただけます。'],
+   think:'ご不安な点を確認してから、施術をご検討いただけます。'},
+  {id:'natural', label:'自然な変化', tag:'自然な変化',
+   q:'自然な仕上がりを希望しています。相談できますか？',
+   a:['ご希望の仕上がりは、お一人おひとり異なります。','カウンセリングでご希望をうかがい、施術の内容や範囲をご相談します。'],
+   think:'効果には個人差がございます。'},
+  {id:'consult', label:'まず相談してから決めたい', tag:'まず相談',
+   q:'まだ施術を決めていなくても相談できますか？',
+   a:['ご相談いただけます。施術の前にカウンセリングを行い、内容と費用をご説明したうえで治療をご提案します。','完全予約制で、当日予約も承っています。'],
+   think:'自己判断せず、まずはご相談ください。'},
+  {id:'unsure', label:'まだ決まっていない・わからない', tag:null, same:'consult'}
+];
+
+// 問3：医院に希望すること
+var WISHES = ['分かりやすく説明してほしい','リスクや副作用も説明してほしい','選択肢を示してほしい','費用を明確にしてほしい','悩みをじっくり聞いてほしい','必要な回数・期間を知りたい','特にない・まだわからない'];
+// 問4
+var AGES = ['10代','20代','30代','40代','50代','60代以上','回答しない'];
+var EXPS = ['はじめて','受けたことがある','回答しない'];
+// 追加の質問
+var WHENS = ['できるだけ早く','1〜3か月以内','時期は決めていない'];
+var AREAS = ['頬','額','目元','口元','鼻','フェイスライン','顔全体'];
+
+// よくあるご質問・当院の特徴（Annex トップページの掲載内容から）
+var FAQS = [
+  ['予約なしでも受診できますか？','完全予約制です。予約なしでご来院の場合は、事前にお電話ください。当日枠に空きがあればご案内し、満枠の場合は近日中でご予約をお取りします。'],
+  ['美容の施術に保険は使えますか？','シミ・シワ・たるみ・薄毛などの美容皮膚科は自費診療となります。皮膚科・アレルギー科と、一部の形成外科は保険診療です。'],
+  ['費用はどのくらいかかりますか？','美容診療の料金は<a href="'+LINKS.price+'" target="_blank" rel="noopener">料金表</a>に掲載しています。施術の前にカウンセリングを行い、内容と費用をご説明したうえで治療をご提案します。']
+];
+var POINTS = [
+  ['院長を含む6名の医師が在籍','皮膚科専門医と形成外科専門医が在籍し、チームで診療しています。担当医は医師紹介でご確認いただけます。'],
+  ['保険診療・美容診療・形成外科を一つの院で','皮膚科・アレルギー科・美容皮膚科・形成外科の4科を、一つの院で診療します。'],
+  ['宝塚南口駅から徒歩5分','阪急今津線・宝塚南口駅から徒歩5分。ジオタワー宝塚グランレジス2階にあり、提携駐車場があります。'],
+  ['WEB予約・オンライン診療に対応','保険・美容ともに予約制で、当日予約も承ります。WEB予約のほか、オンライン診療も行っています。']
+];
+
+/* ========== 画面の制御 ========== */
+var app = document.getElementById('app');
+var sticky = document.getElementById('sticky');
+var state;
+function reset(){ state = {screen:'intro', concern:null, step:0, ans:{q1:[],q2:[],q3:[],age:null,exp:null,mode:null,when:null,area:[]}}; }
+function esc(s){ return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+function tUrl(key){ return BASE + '/beauty-care/' + T[key].slug + '/'; }
+function cUrl(c){ return c.slug ? BASE + '/beauty-care/' + c.slug + '/' : LINKS.nayami; }
+
+// 質問の定義（悩みが決まってから組み立てる）
+function steps(){
+  var c = state.concern, a = state.ans;
+  var list = [
+    {no:1, text:c.id==='other' ? 'いまのお気持ちに近いものはどれですか？' : c.name+'について、気になっているのはどれですか？',
+     help:'当てはまるものをすべてお選びください。', groups:[{key:'q1', multi:true, opts:c.q1}]},
+    {no:2, text:'治療を選ぶとき、大切にしたいことはどれですか？',
+     help:'当てはまるものをすべてお選びください。', groups:[{key:'q2', multi:true, opts:PRIORITIES.map(function(p){return p.label;})}]},
+    {no:3, text:'医院に希望することはありますか？',
+     help:'当てはまるものをすべてお選びください。', groups:[{key:'q3', multi:true, opts:WISHES}]},
+    {no:4, text:'ご自身について教えてください',
+     help:'ご案内の内容を合わせるために使います。それぞれ1つずつお選びください。',
+     groups:[{key:'age', label:'年代', opts:AGES},{key:'exp', label:'美容医療のご経験', opts:EXPS}]},
+    {no:5, text:'ここまでの内容で、あなた向けのご案内をお作りできます。',
+     help:'', groups:[{key:'mode', opts:['あと1問答えて、詳しい案内にする','このまま案内を見る（すぐ表示）']}]}
+  ];
+  if(a.mode && a.mode.indexOf('あと1問')===0){
+    list.push({no:6, text:'ご希望の時期と、気になる部位を教えてください',
+      help:'時期は1つ、部位は当てはまるものをすべてお選びください。',
+      groups:[{key:'when', label:'ご希望の時期', opts:WHENS},{key:'area', label:'気になる部位', multi:true, opts:AREAS}]});
+  }
+  return list;
+}
+function filled(g){ var v = state.ans[g.key]; return g.multi ? v.length>0 : !!v; }
+
+function render(){
+  var s = state.screen, h = '';
+  sticky.classList.toggle('on', s==='result');
+  if(s==='intro') h = vIntro();
+  else if(s==='pick') h = vPick();
+  else if(s==='q') h = vQuestion();
+  else if(s==='loading') h = vLoading();
+  else if(s==='result') h = vResult();
+  app.innerHTML = h;
+  var y = app.getBoundingClientRect().top + window.pageYOffset - 10;
+  window.scrollTo(0, s==='intro' ? 0 : y);
+}
+
+function vIntro(){
+  return '<section class="panel intro">'
+   + '<p class="lead"><b>1分</b>で、あなたのお悩みに合わせたご案内を作ります</p>'
+   + '<h1>きじま皮フ科Annexの<em>肌診断</em></h1>'
+   + '<button class="btn-start" data-act="start">✦ スタート ›</button>'
+   + '<p class="notes"><span>質問は <b>5問</b></span><span>所要時間 <b>1〜2分程度</b></span><span>※登録不要・無料でご利用いただけます。</span><br>'
+   + '<span>医師による診断ではありません。施術の可否や内容は、診察のうえ医師が判断します。</span></p>'
+   + '</section>';
+}
+function vPick(){
+  var h = '<section class="panel pick"><h2>気になることから、はじめよう。</h2><p class="sub">お肌のことで気になっていることを選んでください。</p><div class="grid2">';
+  CONCERNS.forEach(function(c){
+    h += '<button class="card-btn" data-act="pick" data-id="'+c.id+'"><strong>'+esc(c.name)+'</strong><small>'+esc(c.sub)+'</small></button>';
+  });
+  return h + '</div><p class="center"><button class="link-btn" data-act="home">← 戻る</button></p></section>';
+}
+function vQuestion(){
+  var list = steps(), st = list[state.step], total = Math.max(list.length, 5);
+  var pct = Math.round((state.step + 1) / (total + 1) * 100);
+  var h = '<section class="q-panel"><span class="chip">'+esc(state.concern.name)+'</span>'
+    + '<div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+pct+'"><i style="width:'+pct+'%"></i></div>'
+    + '<div class="q-head"><div class="orb" aria-hidden="true"></div><div style="flex:1"><div class="q-no">質問 '+st.no+'</div>'
+    + '<div class="q-text">'+esc(st.text)+'</div>'
+    + (st.help ? '<p class="q-help">'+esc(st.help)+'</p>' : '')
+    + (st.groups.length===1 && st.groups[0].multi ? '<span class="tag-multi">複数選択可能</span>' : '')
+    + '</div></div>';
+  st.groups.forEach(function(g){
+    if(g.label) h += '<p class="group-label">'+esc(g.label)+(g.multi?'（複数選択可能）':'')+'</p>';
+    h += '<div class="opts">';
+    g.opts.forEach(function(o){
+      var v = state.ans[g.key], on = g.multi ? v.indexOf(o)>=0 : v===o;
+      h += '<button class="opt'+(g.multi?'':' single')+'" data-act="opt" data-key="'+g.key+'" data-multi="'+(g.multi?1:0)+'" data-val="'+esc(o)+'" aria-pressed="'+on+'"><span>'+esc(o)+'</span><i class="mark" aria-hidden="true"></i></button>';
+    });
+    h += '</div>';
+  });
+  h += '<button class="btn-next" data-act="next"'+(st.groups.every(filled)?'':' disabled')+'>この内容で次へ進む</button>'
+    + '<div class="q-foot"><button class="link-btn" data-act="back">← 前の質問に戻る</button><button class="link-btn" data-act="home">はじめからやり直す</button></div></section>';
+  return h;
+}
+function vLoading(){
+  return '<section class="q-panel"><span class="chip">'+esc(state.concern.name)+'</span><div class="bar"><i style="width:100%"></i></div>'
+    + '<div class="loading"><div class="orb" aria-hidden="true"></div><div class="mini"><i id="ldbar"></i></div>'
+    + '<p id="ldmsg">ご回答を整理しています…</p></div></section>';
+}
+
+function priority(){
+  var a = state.ans.q2, p = null;
+  for(var i=0;i<PRIORITIES.length;i++){ if(a.indexOf(PRIORITIES[i].label)>=0){ p = PRIORITIES[i]; break; } }
+  if(!p || p.same) p = PRIORITIES.filter(function(x){return x.id==='consult';})[0];
+  return p;
+}
+function vResult(){
+  var c = state.concern, a = state.ans, p = priority();
+  var isOther = c.id==='other';
+  var vague = /わからない|まだわからない/;
+  var q1 = a.q1.filter(function(x){return !vague.test(x);});
+  var q2 = a.q2.filter(function(x){return !vague.test(x);});
+  var q3 = a.q3.filter(function(x){return !vague.test(x);});
+  var tags = [];
+  if(q1[0]) tags.push(q1[0]);
+  PRIORITIES.forEach(function(x){ if(x.tag && a.q2.indexOf(x.label)>=0) tags.push(x.tag); });
+  if(a.exp==='はじめて') tags.push('美容医療ははじめて');
+  if(a.when && a.when!=='時期は決めていない') tags.push('ご希望：'+a.when);
+  a.area.forEach(function(x){ tags.push(x); });
+
+  var story = (q1.length ? '「'+q1.join('」「')+'」についてのご相談です。' : (isOther ? 'お肌のお悩みについてのご相談です。' : c.name+'についてのご相談です。'))
+    + (q2.length ? '治療を選ぶうえで大切にしたいこととして、「'+q2.join('」「')+'」を挙げられています。' : 'どの治療が合うか、これから相談して決めたいとお考えです。');
+
+  var h = '<div class="r-top"><button class="link-btn" data-act="home">はじめからやり直す</button></div><article class="result">';
+  // ヒーロー
+  h += '<header class="hero"><div class="eyebrow">FOR YOU <span>・ '+esc(c.target)+'</span></div><p class="from">肌診断からのご案内</p>'
+    + '<h2>'+(isOther ? 'お肌のこと、<br><em>まずは相談から。</em>' : '気になる'+esc(c.name)+'のこと、<br><em>まずは知るところから。</em>')+'</h2>'
+    + '<p class="desc">お答えいただいた内容をもとに、当院でご相談いただける内容をまとめました。施術の可否や内容は、診察のうえ医師が判断します。</p>'
+    + '<div class="tags">'+tags.map(function(t){return '<span>'+esc(t)+'</span>';}).join('')+'</div>'
+    + '<a class="btn-dark" href="#r-contact">この内容で相談する <i>→</i></a></header>';
+  // 01
+  h += '<section class="sec"><div class="sec-no">01 — ABOUT YOU</div><h3>あなたのこと</h3><p class="intro-t">お答えいただいた内容をもとに、あなたに合わせたご案内をまとめました。</p>'
+    + '<div class="three"><div><div class="n">01</div><h4>あなたのご相談</h4><p>'+esc(story)+'</p>'
+    + (q1.length ? '<div class="quote"><b>選ばれた項目</b>'+q1.map(esc).join('、')+'</div>' : '')+'</div>'
+    + '<div><div class="n">02</div><h4>大切にしたいこと</h4>'+(q2.length ? '<ul>'+q2.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul>' : '<p>これから相談して決めたい</p>')+'</div>'
+    + '<div><div class="n">03</div><h4>医院に求めていること</h4>'+(q3.length ? '<ul>'+q3.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul>' : '<p>特になし</p>')+'</div></div></section>';
+  // 02
+  h += '<section class="sec tint"><div class="sec-no">02 — CONCERN</div><h3>一番気になること</h3>'
+    + '<div class="qa"><div class="q"><span class="big">Q.</span><div><small>'+esc(c.name)+'</small><p>'+esc(p.q)+'</p></div></div>'
+    + '<div class="a"><h4>医院からの回答</h4>'+p.a.map(function(x){return '<p>'+x+'</p>';}).join('')
+    + '<p>施術の可否や内容は、診察のうえ医師が判断します。</p>'
+    + '<div class="think"><b>当院の考え方</b>'+esc(p.think)+'</div></div></div></section>'
+    + '<div class="cta-mid"><p>気になっていることは、直接聞いてみませんか</p><a href="#r-contact">きじま皮フ科Annexに相談してみる ↓</a></div>';
+  // 03
+  h += '<section class="sec"><div class="sec-no">03 — TREATMENT</div>';
+  if(isOther){
+    h += '<h3>お悩み・施術から探す</h3><p class="intro-t">当院の美容診療は、お悩み別・施術別にご覧いただけます。どれが合うかわからない場合は、そのままご相談ください。</p>'
+      + '<div class="treat"><a href="'+LINKS.nayami+'" target="_blank" rel="noopener"><small>一覧</small><strong>お悩み別 美容診療</strong><span>くわしく見る →</span></a>'
+      + '<a href="'+LINKS.sejutsu+'" target="_blank" rel="noopener"><small>一覧</small><strong>施術別 美容診療</strong><span>くわしく見る →</span></a></div>';
+  } else {
+    h += '<h3>'+esc(c.name)+'の施術の候補</h3><p class="intro-t">当院の「'+esc(c.name)+'」のページでご案内している施術です。どの施術が合うかは、診察でお肌の状態を確認してご提案します。</p><div class="treat">';
+    c.treats.forEach(function(t){
+      h += '<a href="'+tUrl(t[0])+'" target="_blank" rel="noopener"><small>'+esc(T[t[0]].cat)+'</small><strong>'+esc(t[1])+'</strong><span>施術の内容・リスクを見る →</span></a>';
+    });
+    h += '</div>';
+    if(c.extra) h += '<p class="note">'+esc(c.extra)+'</p>';
+  }
+  h += '<p class="note">※ここに挙げた施術は候補であり、すべての方に適するわけではありません。施術の内容・経過・副作用・リスクは、各施術ページをご確認ください。</p></section>';
+  // 04 医師・症例（未確定）
+  h += '<section class="sec tint"><div class="sec-no">04 — DOCTOR / CASE</div><h3>医師紹介・症例紹介</h3>'
+    + '<div class="placeholder">【試作のため未掲載】<br>医師紹介と症例紹介は、掲載の可否と内容を医院に確認したうえで入れます。</div></section>';
+  // 05 FAQ
+  h += '<section class="sec faq"><div class="sec-no">05 — FAQ</div><h3>よくあるご質問</h3>'
+    + FAQS.map(function(f){return '<details><summary>'+esc(f[0])+'</summary><p>'+f[1]+'</p></details>';}).join('')+'</section>'
+    + '<div class="cta-mid"><p>迷っている段階でも、ご相談いただけます</p><a href="#r-contact">きじま皮フ科Annexに相談してみる ↓</a></div>';
+  // 06 特徴
+  h += '<section class="sec tint"><div class="sec-no">06 — ABOUT US</div><h3>当院の特徴</h3><div class="points">'
+    + POINTS.map(function(x,i){return '<div><small>POINT 0'+(i+1)+'</small><h4>'+esc(x[0])+'</h4><p>'+esc(x[1])+'</p></div>';}).join('')+'</div></section>';
+  // 07 もっと詳しく
+  h += '<section class="sec" id="r-contact"><div class="sec-no">07 — MORE INFO</div><h3>もっと詳しく知る</h3><p class="intro-t">治療や料金について、くわしくご覧いただけます。</p><div class="more">'
+    + (isOther ? '' : '<a href="'+cUrl(c)+'" target="_blank" rel="noopener"><small>お悩み別</small><strong>'+esc(c.name)+'の治療について</strong></a>')
+    + '<a href="'+LINKS.price+'" target="_blank" rel="noopener"><small>料金</small><strong>美容診療の料金表</strong></a>'
+    + '<a href="'+LINKS.sejutsu+'" target="_blank" rel="noopener"><small>施術別</small><strong>施術の一覧</strong></a>'
+    + (isOther ? '<a href="'+LINKS.nayami+'" target="_blank" rel="noopener"><small>お悩み別</small><strong>お悩みの一覧</strong></a>' : '')
+    + '</div><p class="note">ご予約・ご相談は、画面下のボタン（WEB予約／LINE／お電話）からどうぞ。美容診療のお電話：0797-75-3820</p></section>';
+  // 注意書き
+  h += '<footer class="legal"><h4>ご利用にあたって</h4><ul>'
+    + '<li>このご案内は、選択された内容に応じてあらかじめ用意した情報を表示するもので、医師による診断ではありません。</li>'
+    + '<li>施術の可否や内容は、診察のうえ医師が判断します。決してご自身で判断せず、まずは当院へご相談ください。</li>'
+    + '<li>美容皮膚科は自費診療（自由診療）です。料金は料金表をご確認ください。</li>'
+    + '<li>効果・治療経過・副作用には個人差があります。国内未承認の医薬品・医療機器を用いる施術については、各施術ページの記載をご確認ください。</li>'
+    + '<li>ご回答の内容は、この画面の中だけで使用し、送信・保存はしません。</li></ul></footer>';
+  return h + '</article>';
+}
+
+/* ========== 操作 ========== */
+app.addEventListener('click', function(e){
+  var b = e.target.closest('[data-act]'); if(!b) return;
+  var act = b.getAttribute('data-act'), a = state.ans;
+  if(act==='start'){ state.screen = 'pick'; render(); }
+  else if(act==='home'){ reset(); render(); }
+  else if(act==='pick'){
+    var id = b.getAttribute('data-id');
+    reset(); state.concern = CONCERNS.filter(function(c){return c.id===id;})[0];
+    state.screen = 'q'; state.step = 0; render();
+  }
+  else if(act==='opt'){
+    var key = b.getAttribute('data-key'), val = b.getAttribute('data-val');
+    if(b.getAttribute('data-multi')==='1'){
+      var i = a[key].indexOf(val); if(i>=0) a[key].splice(i,1); else a[key].push(val);
+      b.setAttribute('aria-pressed', i<0);
+    } else {
+      a[key] = val;
+      [].forEach.call(app.querySelectorAll('.opt[data-key="'+key+'"]'), function(o){ o.setAttribute('aria-pressed', o===b); });
+    }
+    var st = steps()[state.step];
+    app.querySelector('.btn-next').disabled = !st.groups.every(filled);
+  }
+  else if(act==='next'){
+    var list = steps();
+    if(!list[state.step].groups.every(filled)) return;
+    if(state.step < list.length-1){ state.step++; render(); }
+    else { state.screen = 'loading'; render(); runLoading(); }
+  }
+  else if(act==='back'){
+    if(state.step===0){ state.screen = 'pick'; } else { state.step--; }
+    if(state.step<=4){ a.when = null; a.area = []; }
+    render();
+  }
+});
+function runLoading(){
+  var msgs = ['ご回答を整理しています…','お悩みに合うご案内を選んでいます…','ご案内をまとめています…'], n = 0;
+  var bar = document.getElementById('ldbar'), msg = document.getElementById('ldmsg');
+  function tick(){
+    if(state.screen!=='loading') return;
+    n++; if(bar) bar.style.width = Math.min(100, n*34)+'%';
+    if(n<=msgs.length){ if(msg) msg.textContent = msgs[n-1]; setTimeout(tick, 750); }
+    else { state.screen = 'result'; render(); }
+  }
+  setTimeout(tick, 50);
+}
+
+reset(); render();
+// 確認用：検証スクリプトから対応表を参照できるようにする
+window.__HADA = {CONCERNS:CONCERNS, T:T, LINKS:LINKS, tUrl:tUrl, cUrl:cUrl};
+})();
+</script>
+</body>
+</html>
