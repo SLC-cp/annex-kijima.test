@@ -156,6 +156,12 @@ button{font-family:inherit;color:inherit;cursor:pointer}
 .hc-lead{background:#fff;border-left:3px solid var(--purple);padding:10px 16px;font-size:14px;margin:0 0 20px}
 .hc-sub{font-size:18px;margin:36px 0 12px;font-weight:600}
 .hc-links{margin-top:16px}
+.hc-sub+.intro-t{margin-bottom:20px}
+.hc em.own{background:var(--purple-l)}
+.prod .hc{padding:16px 20px}
+.prod .hc strong{font-size:16px}
+.pg-label{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:16px;font-weight:600;margin:26px 0 10px;padding-left:12px;border-left:3px solid var(--purple)}
+.pg-label span{font-size:12px;font-weight:400;background:var(--purple);color:#fff;border-radius:999px;padding:0 12px}
 .points div{border:1px solid var(--purple-l)}
 .placeholder{border:2px dashed var(--purple-m);border-radius:16px;padding:28px;text-align:center;color:var(--gray);font-size:14px;background:#fff}
 .faq details{border-top:1px solid var(--line);padding:18px 4px}
@@ -299,7 +305,7 @@ var CONCERNS = [
    q1:['茶色っぽいクマ','青っぽいクマ','影やふくらみによるクマ','目の下の小ジワ','どのタイプかわからない'],
    treats:[['qruby','Qスイッチルビーレーザー'],['ha','ヒアルロン酸'],['fotona','フォトナアイ'],['rejuran','リジュランアイ'],['juvelook','ジュベルック']]},
   {id:'other', name:'その他・まだわからない', sub:'どれに当てはまるかわからない方も、こちらから', slug:'', target:'お肌のお悩みがある方へ',
-   q1:['気になることがいくつもある','何から始めればよいかわからない','肌全体を整えたい','顔以外のお悩みがある'],
+   q1:['気になることがいくつもある','何から始めればよいかわからない','肌全体を整えたい','唇の荒れが気になる','顔以外のお悩みがある'],
    treats:[]}
 ];
 
@@ -317,17 +323,65 @@ var HC = {
   uv:     {name:'日焼け止めの選び方', kind:'スキンケア', desc:'刺激の少ない製品（ノンケミカル・紫外線吸収剤フリー）を選びます。症状が落ち着くまで使用を控える場合があります。', gentle:true},
   simple: {name:'スキンケア製品の選び方', kind:'スキンケア', desc:'無香料の製品を選び、使うアイテムは最小限にします。初めて使うときは顔以外の部位で試します。', gentle:true}
 };
-// products は、医院が決めた具体的な商品を入れる場所（例：{name:'商品名', brand:'ブランド', url:'https://…'}）。いまは空。
+// おすすめの商品（医師の回答 2026-12-18 のとおり。商品名・ブランド名・並び順は回答のまま）
+// rx:true は「医師の診察要」、own:true は「自社製品」と回答されたもの。url を入れるとカードがリンクになる。
+var BCS = 'ビューティーセルスキン';
+var P = {
+  hq:       {name:'HQクリア', brand:'GAUDISKIN', rx:true},
+  lumix:    {name:'ルミクスダーム', brand:'DermEden'},
+  cserum:   {name:'シーセラム', brand:'ゼオスキン'},
+  kojishot: {name:'コジブライトショット', brand:'CALIGRAM'},
+  dualkoji: {name:'デュアルコジブライト', brand:'CALIGRAM'},
+  mela:     {name:'メラブライト', brand:'アルファサイエンス'},
+  bright:   {name:'ブライトエッセンス', brand:'コラージュリペア'},
+  stemlo:   {name:'ステムシャイニーローション', brand:BCS, own:true},
+  amilk:    {name:'アクティブAミルク', brand:BCS, own:true},
+  stemacc:  {name:'ステムアクセラレーター', brand:BCS, own:true},
+  tret:     {name:'トレチノイン', brand:'', rx:true},
+  skinbr:   {name:'スキンブライセラムRDS0.3％', brand:'ゼオスキン'},
+  retc:     {name:'レチナCパンプセラム', brand:'CALIGRAM'},
+  retl:     {name:'レチノライト', brand:'GAUDISKIN'},
+  eclat:    {name:'エクラリバイブ', brand:'GAUDISKIN'},
+  dailypd:  {name:'デイリーPD', brand:'ゼオスキン'},
+  bakuchi:  {name:'バクチセラム', brand:'コラージュリペア'},
+  divesigns:{name:'ダイブサインズセラム', brand:'POLA'},
+  firming:  {name:'ファーミングセラム', brand:'ゼオスキン'},
+  diveconc: {name:'ダイブコンセントレートセラム', brand:'POLA'},
+  soap:     {name:'プラスリストアクレンジングソープ泡ピールケア', brand:'プラスリストア'},
+  exclean:  {name:'エクスフォリエーティングクレンザー', brand:'ゼオスキン'},
+  sebum:    {name:'シーバムクリアローション', brand:BCS, own:true},
+  expolish: {name:'エクスフォリエーティングポリッシュ', brand:'ゼオスキン'},
+  azalo:    {name:'AZAローション', brand:'CALIGRAM'},
+  c20:      {name:'C20', brand:'CALIGRAM'},
+  azares:   {name:'AZAリセッター', brand:'CALIGRAM'},
+  jukusei:  {name:'熟成泡ソープ', brand:'プラスリストア'},
+  tpna:     {name:'TPNaローション', brand:'プラスリストア'},
+  smoist:   {name:'スキンモイスト', brand:'プラスリストア'},
+  uvmilk:   {name:'UVミルク', brand:'プラスリストア'},
+  azaserum: {name:'AZAセラム', brand:'ダーマセプトRX'},
+  iver:     {name:'イベルメクチンクリーム', brand:'', rx:true},
+  dej:      {name:'DEJアイクリーム', brand:'リビジョン'},
+  lip:      {name:'ユースフルリップ', brand:'リビジョン'}
+};
+var G_BRIGHT = ['hq','lumix','cserum','kojishot','dualkoji','mela','bright'];
+var G_STEM   = ['stemlo','amilk','stemacc'];
+var G_SEBUM  = ['soap','exclean','sebum','expolish','azalo','c20','azares','tret','skinbr','retc','retl','bakuchi'];
+// groups：label があれば小見出しを出す。match は質問1の選択肢で、選ばれていたらその組を先に出す。
+// only は、その選択肢が選ばれたときだけ出す組。
 var HOME = {
-  shimi:  {items:['tret','retinol','bakuchi','white'], products:[]},
-  shiwa:  {items:['vitA3','bakuchi','stem','white'], products:[]},
-  tarumi: {items:[], products:[]},
-  kanpan: {items:['vitA2','bakuchi','white'], products:[], tip:'肝斑のケアでは、洗顔やメイクのときにお肌をこすらないことが大切です。'},
-  keana:  {items:['tret','retinol','bakuchi'], products:[]},
-  nikibi: {items:['tret','retinol','bakuchi'], products:[]},
-  akara:  {items:['simple','moist','uv'], products:[], tip:'外用薬を使う場合は、塗ってから5〜10分おいて、保湿剤・日焼け止め・化粧品を使います。'},
-  kuma:   {items:['tret','retinol','white'], products:[], tip:'色素沈着によるクマ（茶色っぽいクマ）に対してご案内しているホームケアです。'},
-  other:  {items:[], products:[]}
+  shimi:  {items:['tret','retinol','bakuchi','white'], groups:[{list:G_BRIGHT}]},
+  shiwa:  {items:['vitA3','bakuchi','stem','white'], groups:[{list:G_STEM.concat(['tret','skinbr','retc','retl','eclat','dailypd','bakuchi','divesigns'])}]},
+  tarumi: {items:[], groups:[{list:G_STEM.concat(['firming'])}]},
+  kanpan: {items:['vitA2','bakuchi','white'], groups:[{list:G_BRIGHT}], tip:'肝斑のケアでは、洗顔やメイクのときにお肌をこすらないことが大切です。'},
+  keana:  {items:['tret','retinol','bakuchi'], groups:[
+            {label:'たるみ毛穴', match:['たるみによる毛穴'], list:G_STEM.concat(['diveconc','retc','retl','eclat','dailypd','bakuchi'])},
+            {label:'つまり毛穴', match:['黒ずみ・詰まり'], list:G_SEBUM}]},
+  nikibi: {items:['tret','retinol','bakuchi'], groups:[{list:G_SEBUM}]},
+  akara:  {items:['simple','moist','uv'], groups:[{list:['jukusei','tpna','smoist','uvmilk','azalo','azares','bakuchi','azaserum','iver']}], tip:'外用薬を使う場合は、塗ってから5〜10分おいて、保湿剤・日焼け止め・化粧品を使います。'},
+  kuma:   {items:['tret','retinol','white'], groups:[
+            {label:'青クマ・たるみクマ', match:['青っぽいクマ','影やふくらみによるクマ'], list:['bakuchi','eclat','retl','dej']},
+            {label:'茶クマ', match:['茶色っぽいクマ'], list:['bakuchi','lumix','kojishot']}], tip:'色素沈着によるクマ（茶色っぽいクマ）に対してご案内しているホームケアです。'},
+  other:  {items:[], groups:[{label:'唇の荒れ', only:'唇の荒れが気になる', list:['lip']}]}
 };
 var SKINS = ['乾燥しやすい','皮脂が出やすい','敏感・刺激を感じやすい','特に気にならない','わからない'];
 
@@ -552,17 +606,24 @@ function vResult(){
   } else {
     h += '<p class="intro-t">'+(isOther ? 'お悩みに合わせたホームケアを、診察のうえご提案します。' : '「'+esc(c.name)+'」に合わせたホームケアは、お肌の状態を診察したうえでご提案します。')+'気になる商品がある場合も、お気軽にご相談ください。</p>';
   }
-  h += '<h4 class="hc-sub">おすすめの商品</h4>';
-  if(hm.products.length){
-    h += '<div class="treat">'+hm.products.map(function(p){
-      return '<a href="'+esc(p.url)+'" target="_blank" rel="noopener"><small>'+esc(p.brand||'商品')+'</small><strong>'+esc(p.name)+'</strong><span>商品を見る →</span></a>';
-    }).join('')+'</div>';
-  } else {
-    h += '<div class="placeholder">【試作のため未掲載】<br>具体的な商品名は、医院に確認したうえでここに入れます。</div>';
+  var hit = function(g){ return (g.match||[]).some(function(m){ return a.q1.indexOf(m)>=0; }); };
+  var groups = hm.groups.filter(function(g){ return !g.only || a.q1.indexOf(g.only)>=0; });
+  groups = groups.filter(hit).concat(groups.filter(function(g){ return !hit(g); }));
+  if(groups.length){
+    h += '<h4 class="hc-sub">おすすめの商品</h4><p class="intro-t">当院の医師が、お悩みごとに選んだ商品です。お肌の状態によって合うものは異なりますので、診察やカウンセリングでご相談ください。</p>';
+    groups.forEach(function(g){
+      if(g.label) h += '<h5 class="pg-label">'+esc(g.label)+(hit(g) ? '<span>お答えに近いタイプ</span>' : '')+'</h5>';
+      h += '<div class="treat prod">'+g.list.map(function(k){
+        var x = P[k], tag = x.url ? 'a href="'+esc(x.url)+'" target="_blank" rel="noopener"' : 'div';
+        return '<'+tag+' class="hc"><small>'+esc(x.brand || '外用薬')+'</small><strong>'+esc(x.name)+'</strong>'
+          + (x.rx ? '<em>医師の診察が必要</em>' : '') + (x.own ? '<em class="own">当院オリジナル</em>' : '')
+          + '</'+(x.url ? 'a' : 'div')+'>';
+      }).join('')+'</div>';
+    });
   }
   h += '<div class="treat hc-links"><a href="'+SHOP+'" target="_blank" rel="noopener" data-event="shop_click"><small>オンラインショップ</small><strong>Aki-tan Beauty Shop</strong><span>取り扱い商品を見る →</span></a>'
     + (isOther ? '' : '<a href="'+cUrl(c)+'" target="_blank" rel="noopener"><small>お悩み別</small><strong>'+esc(c.name)+'のページでくわしく見る</strong><span>ホームケアの説明を見る →</span></a>')+'</div>'
-    + '<p class="note">※トレチノインなどの外用薬は、医師の診察のうえ処方します。ビタミンA（トレチノイン・レチノール）を使うケアでは、赤みや皮むけなどの反応が出ることがあります。使い方は診察時にご説明します。<br>※オンラインショップには、ご購入にクリニックの受診が必要な商品があります。効果には個人差がございます。</p></section>';
+    + '<p class="note">※ここに挙げた商品は候補であり、すべての方に適するわけではありません。「医師の診察が必要」と記載のあるものは、診察のうえでのご案内となります。<br>※トレチノインなどの外用薬は、医師の診察のうえ処方します。ビタミンA（トレチノイン・レチノール）を使うケアでは、赤みや皮むけなどの反応が出ることがあります。使い方は診察時にご説明します。<br>※オンラインショップには、ご購入にクリニックの受診が必要な商品があります。効果には個人差がございます。</p></section>';
   // 05 医師・症例（未確定）
   h += '<section class="sec"><div class="sec-no">05 — DOCTOR / CASE</div><h3>医師紹介・症例紹介</h3>'
     + '<div class="placeholder">【試作のため未掲載】<br>医師紹介と症例紹介は、掲載の可否と内容を医院に確認したうえで入れます。</div></section>';
@@ -640,7 +701,7 @@ function runLoading(){
 
 reset(); render();
 // 確認用：検証スクリプトから対応表を参照できるようにする
-window.__HADA = {HOME:HOME, HC:HC, CONCERNS:CONCERNS, T:T, LINKS:LINKS, tUrl:tUrl, cUrl:cUrl};
+window.__HADA = {HOME:HOME, HC:HC, P:P, CONCERNS:CONCERNS, T:T, LINKS:LINKS, tUrl:tUrl, cUrl:cUrl};
 })();
 </script>
 </body>
